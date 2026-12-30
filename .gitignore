@@ -1,0 +1,16 @@
+# NetBeans build outputs & local config
+build/
+dist/
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+# Compiled Java artifacts
+*.class
+*.war
+*.ear
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
