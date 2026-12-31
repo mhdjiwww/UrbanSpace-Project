@@ -25,7 +25,7 @@
 
 <!-- Tailwind CSS hasil build asli Laravel -->
 <link rel="stylesheet"
-      href="${ctx}/assets/build/app-By-Ijo3a.css">
+      href="${ctx}/assets/build/app-DbIxu3dR.css">
 
 <!-- JavaScript hasil build asli Laravel -->
 <script src="${ctx}/assets/build/app-BRb90cA6.js"
