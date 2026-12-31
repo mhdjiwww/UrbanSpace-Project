@@ -14,15 +14,16 @@ import javax.servlet.http.HttpSession;
 import model.User;
 
 /**
- * Filter autentikasi (pengganti middleware 'auth' di Laravel).
- * Memastikan pengguna sudah login sebelum mengakses halaman customer.
+ * Filter autentikasi untuk halaman customer.
+ * Memastikan pengguna sudah login dan memiliki role customer.
  */
 @WebFilter(filterName = "AuthFilter", urlPatterns = {
     "/reservasi",
     "/reservasi/*",
     "/konfirmasi",
     "/konfirmasi/*",
-    "/riwayat-booking"
+    "/riwayat-booking",
+    "/riwayat-booking/*"
 })
 public class AuthFilter implements Filter {
 
@@ -32,20 +33,33 @@ public class AuthFilter implements Filter {
     }
 
     @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+    public void doFilter(ServletRequest request,
+                         ServletResponse response,
+                         FilterChain chain)
             throws IOException, ServletException {
 
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
+
         HttpSession session = req.getSession(false);
 
-        User currentUser = (session != null) ? (User) session.getAttribute("user") : null;
+        User currentUser = (session != null)
+                ? (User) session.getAttribute("user")
+                : null;
 
+        // Pengguna belum login
         if (currentUser == null) {
             res.sendRedirect(req.getContextPath() + "/login");
             return;
         }
 
+        // Hanya customer yang boleh mengakses halaman customer
+        if (!currentUser.isCustomer()) {
+            res.sendRedirect(req.getContextPath() + "/admin/dashboard");
+            return;
+        }
+
+        // Pengguna lolos validasi
         chain.doFilter(request, response);
     }
 
