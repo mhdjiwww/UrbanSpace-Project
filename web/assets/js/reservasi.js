@@ -588,6 +588,21 @@ async function verifyMidtransPayment(silentIfPending = false) {
             alert(payload.message || "Pembayaran dibatalkan atau kadaluarsa.");
             return false;
         }
+        
+        if (response.ok && payload.success && payload.payment_status === "waiting_verification") {
+            const statusBadge = document.getElementById("transactionStatus");
+            statusBadge.textContent = "Menunggu verifikasi";
+            statusBadge.className =
+                "inline-flex w-fit items-center rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800";
+
+            document.getElementById("resultNote").textContent =
+                payload.message || "Pembayaran non-cash berhasil dikirim! Menunggu verifikasi oleh admin.";
+
+            simulatePaymentButton.textContent = "Menunggu Verifikasi Admin";
+            simulatePaymentButton.disabled = true;
+            simulatePaymentButton.classList.add("cursor-not-allowed", "opacity-60");
+            return true;
+        }
 
         if (!silentIfPending) {
             alert(payload.message || "Pembayaran belum diselesaikan di Midtrans.");
