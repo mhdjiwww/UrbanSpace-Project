@@ -11,7 +11,9 @@ import java.sql.Timestamp;
 public class Booking implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
+    public static final int POINT_VALUE = 50;
+    public static final double CASHBACK_RATE = 0.10;
+    
     private long id;
     private String bookingCode;
     private Long userId;
@@ -70,9 +72,44 @@ public class Booking implements Serializable {
     /**
      * Menghitung ulang total harga berdasarkan harga satuan, durasi, dan potongan poin.
      */
+    public int calculateSubtotal() {
+        return Math.max(0, this.unitPrice) * Math.max(0, this.duration);
+    }
+
+    public int calculateDiscount() {
+        int subtotal = calculateSubtotal();
+        int rawDiscount = Math.max(0, this.pointsUsed) * POINT_VALUE;
+        return Math.min(rawDiscount, subtotal);
+    }
+
+    /**
+     * Menghitung ulang total harga berdasarkan harga satuan, durasi, dan potongan poin (1 Poin = Rp50).
+     */
     public int calculateTotalPrice() {
-        int subtotal = Math.max(0, this.unitPrice) * Math.max(0, this.duration);
-        return Math.max(0, subtotal - Math.max(0, this.pointsUsed));
+        return Math.max(0, calculateSubtotal() - calculateDiscount());
+    }
+
+    /**
+     * Menghitung estimasi cashback poin 10% dari total pembayaran setelah diskon poin.
+     */
+    public int calculatePointsEarned() {
+        return (int) Math.floor((calculateTotalPrice() * CASHBACK_RATE) / POINT_VALUE);
+    }
+
+    /**
+     * Label status berbahasa Indonesia untuk ditampilkan di tabel Admin Transaksi.
+     */
+    public String getStatusLabel() {
+        if ("verified".equalsIgnoreCase(this.status)) {
+            return "Terverifikasi";
+        }
+        if ("waiting_verification".equalsIgnoreCase(this.status)) {
+            return "Menunggu verifikasi";
+        }
+        if ("cancelled".equalsIgnoreCase(this.status)) {
+            return "Dibatalkan";
+        }
+        return "Menunggu pembayaran";
     }
 
     public long getId() {

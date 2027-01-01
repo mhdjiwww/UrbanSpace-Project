@@ -750,7 +750,8 @@ if (bookingFormEl) {
             queryParams.set("space_id", String(space.id));
         }
 
-        window.location.href = `/reservasi?${queryParams.toString()}`;
+        const basePath = AVAILABILITY_ENDPOINT.replace(/\/fasilitas\/availability$/, "");
+        window.location.href = `${basePath}/reservasi?${queryParams.toString()}`;
     });
 }
 
