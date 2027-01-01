@@ -548,6 +548,95 @@ public class BookingDAO {
             }
         }
     }
+    
+    public Booking findByCodeAndUser(String bookingCode, long userId) throws SQLException {
+    String sql = "SELECT b.*, "
+            + "s.unit_id AS s_unit_id, "
+            + "s.code AS s_code, "
+            + "s.name AS s_name, "
+            + "s.category AS s_category, "
+            + "s.floor AS s_floor, "
+            + "s.price AS s_price, "
+            + "s.status AS s_status "
+            + "FROM bookings b "
+            + "LEFT JOIN spaces s ON b.space_id = s.id "
+            + "WHERE b.booking_code = ? AND b.user_id = ? LIMIT 1";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, bookingCode);
+        ps.setLong(2, userId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return mapBookingWithSpace(rs);
+            }
+        }
+    }
+
+    return null;
+}
+
+    public List<Booking> findAllByUserId(long userId) throws SQLException {
+        List<Booking> bookings = new ArrayList<>();
+
+        String sql = "SELECT b.*, "
+                + "s.unit_id AS s_unit_id, "
+                + "s.code AS s_code, "
+                + "s.name AS s_name, "
+                + "s.category AS s_category, "
+                + "s.floor AS s_floor, "
+                + "s.price AS s_price, "
+                + "s.status AS s_status "
+                + "FROM bookings b "
+                + "LEFT JOIN spaces s ON b.space_id = s.id "
+                + "WHERE b.user_id = ? "
+                + "ORDER BY b.created_at DESC, b.id DESC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setLong(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    bookings.add(mapBookingWithSpace(rs));
+                }
+            }
+        }
+
+        return bookings;
+    }
+
+    public Booking findLatestByUserId(long userId) throws SQLException {
+        String sql = "SELECT b.*, "
+                + "s.unit_id AS s_unit_id, "
+                + "s.code AS s_code, "
+                + "s.name AS s_name, "
+                + "s.category AS s_category, "
+                + "s.floor AS s_floor, "
+                + "s.price AS s_price, "
+                + "s.status AS s_status "
+                + "FROM bookings b "
+                + "LEFT JOIN spaces s ON b.space_id = s.id "
+                + "WHERE b.user_id = ? "
+                + "ORDER BY b.created_at DESC, b.id DESC LIMIT 1";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setLong(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapBookingWithSpace(rs);
+                }
+            }
+        }
+
+        return null;
+    }
 
     // =========================================================================
     // Helper Internal Transaksi JDBC
